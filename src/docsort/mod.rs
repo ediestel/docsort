@@ -1,0 +1,11 @@
+pub mod cli;
+pub mod config;
+pub mod filename;
+pub mod llm;
+pub mod normalize;
+pub mod ocr;
+pub mod pipeline;
+pub mod quality;
+pub mod recovery;
+pub mod state;
+pub mod watcher;

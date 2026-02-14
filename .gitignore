@@ -1,0 +1,12 @@
+/target
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+docsort/inbox/
+docsort/processing/
+docsort/tmp/
+docsort/output/
+docsort/failed/
+docsort/logs/
+docsort/db/
+.DS_Store
