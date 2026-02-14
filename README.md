@@ -10,6 +10,7 @@ Fully offline, privacy-first document sorting daemon. Watches an inbox folder fo
 - **Deterministic filenames** built from extracted metadata with collision handling
 - **SHA256 deduplication** — duplicates are detected and moved aside
 - **Crash-safe pipeline** — SQLite-backed state machine with recovery on restart
+- **Web dashboard** — local web UI at `localhost:8484` with pipeline status, document list, and one-click retry/re-OCR/re-extract
 - **CLI management** — status, retry, re-OCR, re-extract, and garbage collection commands
 
 ## Prerequisites
@@ -46,6 +47,16 @@ docsort --ollama-url http://host:11434 daemon
 docsort --llm-model llama3.2 daemon
 docsort --ocr-languages deu+eng daemon
 ```
+
+### Web dashboard
+
+The daemon starts a web dashboard at [http://localhost:8484](http://localhost:8484) with:
+
+- **Pipeline overview** — card widgets showing total, processed, failed, and in-progress counts
+- **Document list** — filterable by stage (queued, processed, failed, etc.)
+- **Document detail** — all extracted metadata (sender, type, date, title, etc.) with action buttons
+- **One-click actions** — retry, re-OCR, and re-extract directly from the UI
+- Auto-refreshes every 5 seconds
 
 ### Management commands
 
