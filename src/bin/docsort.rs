@@ -4,6 +4,7 @@ use docsort::docsort::config::DocsortConfig;
 use docsort::docsort::llm::OllamaClient;
 use docsort::docsort::ocr;
 use docsort::docsort::pipeline::Pipeline;
+use docsort::docsort::web;
 use docsort::persistence::repository::{create_pool, DocumentRepository};
 use std::time::Duration;
 use tracing::{error, info};
@@ -47,10 +48,11 @@ async fn main() {
             std::process::exit(1);
         }
     };
-    let repo = DocumentRepository::new(pool);
+    let port = cli.port;
+    let repo = DocumentRepository::new(pool.clone());
 
     match cli.command {
-        Command::Daemon => run_daemon(config, repo).await,
+        Command::Daemon => run_daemon(config, repo, pool, port).await,
         Command::Status => run_status(&repo),
         Command::Retry { id, all } => run_retry(&repo, id, all),
         Command::Reocr { id, all } => run_reocr(&repo, id, all),
@@ -59,7 +61,12 @@ async fn main() {
     }
 }
 
-async fn run_daemon(config: DocsortConfig, repo: DocumentRepository) {
+async fn run_daemon(
+    config: DocsortConfig,
+    repo: DocumentRepository,
+    pool: docsort::persistence::repository::DbPool,
+    port: u16,
+) {
     info!("Starting docsort daemon");
 
     // Startup checks
@@ -79,6 +86,15 @@ async fn run_daemon(config: DocsortConfig, repo: DocumentRepository) {
     }
 
     info!("All startup checks passed");
+
+    // Start web dashboard
+    if port > 0 {
+        let web_pool = pool.clone();
+        tokio::spawn(async move {
+            web::start_web_server(web_pool, port).await;
+        });
+        info!(port = port, url = %format!("http://localhost:{port}"), "Web dashboard started");
+    }
 
     // Run pipeline
     let pipeline = Pipeline::new(config, repo, llm);

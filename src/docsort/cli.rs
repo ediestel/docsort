@@ -28,6 +28,10 @@ pub struct Cli {
     #[arg(long, default_value = "1")]
     pub llm_concurrency: usize,
 
+    /// Web dashboard port (0 to disable)
+    #[arg(long, default_value = "8484")]
+    pub port: u16,
+
     #[command(subcommand)]
     pub command: Command,
 }

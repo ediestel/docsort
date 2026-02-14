@@ -9,3 +9,4 @@ pub mod quality;
 pub mod recovery;
 pub mod state;
 pub mod watcher;
+pub mod web;
